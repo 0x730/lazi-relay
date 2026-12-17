@@ -1,0 +1,20 @@
+-- v7: relay-registered module mailboxes and protected building module routes
+-- (card 0219, relay-hardening-contract.md §4 item 4, community-modules-v1.md §1.6).
+CREATE TABLE community_module_mailbox (
+    mailbox_id TEXT NOT NULL PRIMARY KEY,
+    community_id TEXT NOT NULL REFERENCES community(community_id) ON DELETE CASCADE
+);
+
+CREATE INDEX community_module_mailbox_community
+    ON community_module_mailbox(community_id);
+
+CREATE TABLE device_module_route (
+    route TEXT NOT NULL PRIMARY KEY,
+    parent_route TEXT NOT NULL REFERENCES device_route(route) ON DELETE CASCADE,
+    feed_generation TEXT NOT NULL DEFAULT '',
+    feed_head INTEGER NOT NULL DEFAULT 0,
+    prior_coverage_unknown INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX device_module_route_parent
+    ON device_module_route(parent_route);

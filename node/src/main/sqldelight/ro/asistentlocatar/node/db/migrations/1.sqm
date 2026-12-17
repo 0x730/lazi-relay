@@ -1,0 +1,24 @@
+-- v2: the community table reaches a relay that was already running.
+--
+-- It arrived with 0139 and was only ever created by `Schema.create`, which runs
+-- exactly once, when the store file does not exist. The relay deployed on
+-- 2026-09-13 therefore never got it, and the first deploy after 0139 answered
+-- **500 to every publish** while `GET` kept working -- only the write path
+-- reaches it. That was found by deploying, verifying and rolling back, because
+-- every test starts from an empty database where the schema is current by
+-- construction.
+--
+-- `IF NOT EXISTS` is deliberate and is a one-off. No store in existence has ever
+-- recorded a schema version: the deployed one reports 0 and so does one created
+-- by a build that already had this table, and nothing can tell those apart from
+-- the version alone. So the first migration must be safe to apply to both. Every
+-- migration after this one can be written normally, because `open` records the
+-- version from here on.
+CREATE TABLE IF NOT EXISTS community (
+    community_id TEXT NOT NULL PRIMARY KEY,
+    issuer_did TEXT NOT NULL,
+    mailbox_id TEXT NOT NULL,
+    registered_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS community_mailbox ON community(mailbox_id);

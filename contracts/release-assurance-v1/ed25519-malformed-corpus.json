@@ -1,0 +1,396 @@
+{
+  "format": "ro.asistentlocatar.release-assurance.ed25519-malformed.v1",
+  "version": 1,
+  "status": "frozen-fixture",
+  "purpose": "BC-03 of the release assurance contract: fixed malformed inputs, frozen before any run.",
+  "derivedFrom": {
+    "upstreamCorpus": "ed25519-upstream-regression.json",
+    "baseCaseId": "BC-UP-0001",
+    "note": "The base triple is public upstream test data. Curve constants are published parameters of Ed25519."
+  },
+  "expectation": {
+    "crypto": "Per-case expectedCrypto, checked out of process against each provider jar. 'not-accepted' means the provider must not answer true: returning false and raising a classified exception both satisfy it, and the run records which. 'library-defined' means the provider's raw parameter constructor decides, because these are length malformations the lightweight API makes no promise about. No case may hang under any provider.",
+    "envelope": "Per-case expectedEnvelope, uniformly 'reject': SigningEnvelope.verify must return InvalidSignature for every case and must never throw, whichever provider is underneath.",
+    "revisions": [
+      "2026-09-11 first freeze: expected 'reject' at the crypto layer for all 30 cases.",
+      "2026-09-11 after the baseline run: the three publickey-length cases were wrong. BC's Ed25519PublicKeyParameters(bytes, offset) reads 32 bytes from the offset, so a 33-byte key verifies on its first 32 and a short key raises ArrayIndexOutOfBoundsException. That is the documented shape of the API, not a provider defect, so those cases became 'library-defined'. The length check that actually protects the application is DidKey's, asserted at the envelope layer.",
+      "2026-09-11 after the candidate run: 'reject' was too narrow for the rest. bcprov 1.85.2 raises IllegalArgumentException from the parameter constructor for low-order, non-canonical and off-curve public keys where 1.72 returns false. Both refuse the input, so the crypto-layer expectation is 'not-accepted' and the provider delta is reported as a delta. The stricter rule -- that nothing escapes as an exception -- is an application property and moved to HostileVerificationInputTest, where it is mutation-tested rather than asserted about a library that never promised it."
+    ]
+  },
+  "cases": [
+    {
+      "id": "MAL-0001",
+      "family": "signature-length",
+      "reason": "empty signature",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0002",
+      "family": "signature-length",
+      "reason": "signature truncated to 63 bytes",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c8",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0003",
+      "family": "signature-length",
+      "reason": "signature extended to 65 bytes",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d00",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0004",
+      "family": "signature-length",
+      "reason": "single zero byte",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "00",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0005",
+      "family": "signature-value",
+      "reason": "all-zero 64-byte signature",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0006",
+      "family": "signature-value",
+      "reason": "all-ff 64-byte signature",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0007",
+      "family": "signature-altered",
+      "reason": "valid signature, low bit of R flipped",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "cb0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0008",
+      "family": "signature-altered",
+      "reason": "valid signature, low bit of S flipped",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a1d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0009",
+      "family": "signature-altered",
+      "reason": "valid signature, final byte flipped",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80c",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0010",
+      "family": "signature-scalar",
+      "reason": "S equal to the group order L",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0011",
+      "family": "signature-scalar",
+      "reason": "S equal to L + 1",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0eed3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0012",
+      "family": "signature-scalar",
+      "reason": "S with the high bit set",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0013",
+      "family": "signature-point",
+      "reason": "R replaced by a non-canonical y = p",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fa0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0014",
+      "family": "signature-point",
+      "reason": "R replaced by an order-8 point",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0015",
+      "family": "signature-point",
+      "reason": "R replaced by a y that is not on the curve",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "0200000000000000000000000000000000000000000000000000000000000000a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0016",
+      "family": "publickey-length",
+      "reason": "public key truncated to 31 bytes",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd753",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "library-defined",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0017",
+      "family": "publickey-length",
+      "reason": "public key extended to 33 bytes",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd7536000",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "library-defined",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0018",
+      "family": "publickey-length",
+      "reason": "empty public key",
+      "publicKeyHex": "",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "library-defined",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0019",
+      "family": "publickey-loworder",
+      "reason": "identity public key (order 1)",
+      "publicKeyHex": "0100000000000000000000000000000000000000000000000000000000000000",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0020",
+      "family": "publickey-loworder",
+      "reason": "order-2 public key",
+      "publicKeyHex": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0021",
+      "family": "publickey-loworder",
+      "reason": "order-4 public key (all zero)",
+      "publicKeyHex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0022",
+      "family": "publickey-loworder",
+      "reason": "order-8 public key (a)",
+      "publicKeyHex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0023",
+      "family": "publickey-loworder",
+      "reason": "order-8 public key (b)",
+      "publicKeyHex": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0024",
+      "family": "publickey-noncanonical",
+      "reason": "public key y equal to p",
+      "publicKeyHex": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0025",
+      "family": "publickey-noncanonical",
+      "reason": "public key y equal to p + 1",
+      "publicKeyHex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0026",
+      "family": "publickey-offcurve",
+      "reason": "public key y that is not on the curve",
+      "publicKeyHex": "0200000000000000000000000000000000000000000000000000000000000000",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0027",
+      "family": "publickey-altered",
+      "reason": "valid public key, low bit flipped",
+      "publicKeyHex": "defddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0028",
+      "family": "publickey-altered",
+      "reason": "valid public key, sign bit flipped",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd753e0",
+      "messageHex": "5df7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0029",
+      "family": "message-altered",
+      "reason": "valid triple, first message byte flipped",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "5cf7d7379f2a70d10307d6c6d018b8fab271f98a04eb7eafbd6bf6b3df9bfa879682b0d668b4bbb12d6a9c22c8b16a206df48abe20306e74f5ee5d618a94be43",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    },
+    {
+      "id": "MAL-0030",
+      "family": "message-altered",
+      "reason": "empty message under a valid signature",
+      "publicKeyHex": "dffddebc1e70fd4dbf50295cced132f63c9484261be25b180bf51cd18dd75360",
+      "messageHex": "",
+      "signatureHex": "ca0b088414bae8187a25823eecd4bb597fca5c822a8cc5f8ce582a6c7f1eb8d0a0d6691d8f513d8136757f149fc2cf19cb005f2d8d52cbeee576080ddad2c80d",
+      "expectedCrypto": "not-accepted",
+      "expectedEnvelope": "reject"
+    }
+  ],
+  "jwsBoundary": [
+    {
+      "id": "JWS-0001",
+      "reason": "empty string",
+      "jws": "",
+      "expected": "no-signature"
+    },
+    {
+      "id": "JWS-0002",
+      "reason": "blank string",
+      "jws": "   ",
+      "expected": "no-signature"
+    },
+    {
+      "id": "JWS-0003",
+      "reason": "two segments",
+      "jws": "eyJhbGciOiJFZERTQSJ9.AAAA",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0004",
+      "reason": "four segments",
+      "jws": "eyJhbGciOiJFZERTQSJ9..AAAA.AAAA",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0005",
+      "reason": "attached payload segment",
+      "jws": "eyJhbGciOiJFZERTQSJ9.cGF5bG9hZA.AAAA",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0006",
+      "reason": "header is not base64url",
+      "jws": "not base64!..AAAA",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0007",
+      "reason": "header is padded base64",
+      "jws": "eyJhbGciOiJFZERTQSJ9=..AAAA",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0008",
+      "reason": "header is not JSON",
+      "jws": "bm90IGpzb24..AAAA",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0009",
+      "reason": "header is a JSON array",
+      "jws": "WyJhbGciLCJFZERTQSJd..AAAA",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0010",
+      "reason": "signature segment is not base64url",
+      "jws": "eyJhbGciOiJFZERTQSJ9..not base64!",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0011",
+      "reason": "all three segments empty",
+      "jws": "..",
+      "expected": "invalid-signature"
+    },
+    {
+      "id": "JWS-0012",
+      "reason": "segment separators only",
+      "jws": "...",
+      "expected": "invalid-signature"
+    }
+  ]
+}

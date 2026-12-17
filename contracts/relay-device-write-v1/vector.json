@@ -1,0 +1,14 @@
+{
+  "source": "member-frame-v1/idx2-own-reading, synthetic collector inbox, captured HPKE ciphertext",
+  "bodyBase64": "TEFaQwEBACAAAQABS60jmqDQz7TSxj6N3h/VwtlNubxrjrsT9X4V8/BQYBjdaZWLTT91TB7nMPAtUkHFfZUhyavhvcwebXvHXHcRDW8RH/IaC9c0V9xOIMUrJZbklOZekICvpYM+C0kbrJwutu6+Q/HGY8eEc3ZQ/NSEs40NPI3fo3IvPZsTY2menKYOik3xMOJJbLgcRz2JcyAqg9r16Ekr1JIQ07k2/ebQ+MV37zbFWEeIfKF3sNcJ5yyMg51AxacUmD5xnbjn/BYQ9xCM84TNRFh0MiOJegb5mnaJPmWG4IkkJCGMhowzttYDkwipaUyfEKOn7zXWDmrdPdKlvHuTvzTlbknpl2HOrLLdVBWHIc+YC/1MpAP6ok2+cy+GrSSA51Gl2NKgyE2W0ueF38cfB9VrRatedpfL5+sXDCJvZxa+RsGXqKOdgDX7m3gCul21F3xDks+Vz1ZkcCE//21NIR7UGU8Vn/jnCrhAp3KEs5OU+D2grb59y6qKqRsnQWPBHA0emTUHTseOmXl1l4ezorKfVOuGrWIBx2MKIv2MsS5NAC+5m2h/152lGVJulZbZL78B9yJPSqQiOWQR5hXrgb9AQ6iVr5SykDvUNdLvmkEP0ePPMX3K/pkX3EjymQVXr1gC9c59eNPXYjKCkkYHwNMtvUQfaRsDSJ5BenLE0HtXlcBN9QkkzWc0Mr2UcKfYKzn3Q/pOKeODwCLwgDXwRaKI5LnsuV+Kwb2UH/H6oFNEdjOu2Ef5mfjtdxvvKfyDOV+tHqB6uzSZ2nHnoVu0Px5p6WHPImZ1WM9ZKjQwtxygMRBUrCD5AE8mi9f3yifF5+h3nB4wOaFax7cmN8cHQSjtN4LXw8lXQjj6BqR4dB0Zgb8/yEpmE2fS94iRrX0qcz0uEn1u3xGEtIhmgVJiLZTWwA82hkOHN/JlO3TkcuqwLeCNY1yc3EmaS8vqF5FDonwW1k7sJiasZfw6fv2AlI0IFn9/IakFwj+Pfgk2JTQKFw/IVnatKRYoMprsoqb6gn3elx2DXFp5V1EsHZ/HW9nD9iOnBCd/VR27XULttIYx28EUdXFDrGVxZY2tRExxu4EwIlcaR+ntAHDm8D0PYOsuhjwKaT8t4X/xWFgIPq4fEUKu/ZK8BN2z6Lrhy2cedaX0u1H8fVJas32gRb6kp4xNmX5lg1jh/+FhNIB1tMm/7/tCIMKq40Q71CKKdQBaZ4dRcNnpXOeKBX+m3ahqMAZebjMffj7aE6EIaKXXS1qXNLEdYe34LsvTZ02yobP48TpFec0451qb7DB8MAsYQKV5UcHcx/DgDngGocmg2pL9H2JrrL72lYLmidc6UoH8QBIOU+5wNNyts7G+2hU9FMuf9F6Nctl8itd+mIIqpKfTvsMbG9H1krI2nTSXKt8fTlpOXSI+BhTD1jzwAAKOhyjsihasMehCP/QEy862abmyR8ejtAeDUz/GG5UjECqZX3ufDexj3jGVQcn9g65w3TACbuYtvgAne3dJN2iMT7D0s+CwJfisZ9kzOqjoAxZWU76mogLC8+9xJMAKMIhmlwHF/F0diHQ=",
+  "request": {
+    "@method": "PUT",
+    "@target-uri": "https://relay.example/r/1/m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "content-type": "application/octet-stream",
+    "content-digest": "sha-256=:fbv9KEaM7I3T0YjE37ttNIIeOxztS/yoPr9yEaRfU2Q=:",
+    "x-lazi-service": "did:key:z6Mko9ttignf49ENiRgdD6wcBAbZvhW6cp5WbuVAjWtpwdfK",
+    "x-lazi-operation": "01a24613-4e00-7abc-8def-123456789abc",
+    "signature-input": "lazi=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"x-lazi-service\" \"x-lazi-operation\");created=1796472000;expires=1796472300;keyid=\"11111111111111111111111111111111\";alg=\"ed25519\";tag=\"lazi-write-v1\"",
+    "signature": "lazi=:kisxo43Aa5kD7hxiCo38pu9LFBbvEFrkX9aWl9XPEwHGHPmZ7Q+8cilKFvZo7iizW+TwVkOxs8WhBMfKwYBUCw==:"
+  }
+}

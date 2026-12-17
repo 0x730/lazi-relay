@@ -1,0 +1,379 @@
+-- What the relay is allowed to remember, and nothing else.
+--
+-- An opaque mailbox id, opaque bytes, and two timestamps. No sender, no
+-- recipient, no identity, no IP, no plaintext. The columns are the privacy
+-- policy: a service cannot disclose, be compelled to produce, or accidentally
+-- log a field it does not have.
+--
+-- Expiry is a column rather than a cleanup job alone: read queries filter
+-- `expires_at > :instant` read-only, writes apply `deleteExpired`, and a
+-- periodic background sweep removes expired rows and checkpoints the WAL.
+CREATE TABLE mailbox_entry (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mailbox_id TEXT NOT NULL,
+    -- The sender's own identifier for the message. It names bytes, never a
+    -- person, and it is what lets a retry be recognised as the same message
+    -- rather than accepted as a second one.
+    operation_id TEXT NOT NULL,
+    bytes BLOB NOT NULL,
+    ciphertext_digest TEXT NOT NULL,
+    -- Strictly increasing for the life of this store, so a rollback or a fork is
+    -- visible to a client that remembers where it got to.
+    term INTEGER NOT NULL,
+    log_position INTEGER NOT NULL,
+    received_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    feed_position INTEGER,
+    UNIQUE (mailbox_id, operation_id)
+);
+
+-- One row. `term` increments on every start, so a restore from backup cannot
+-- silently reissue positions that were already handed out under the old one.
+CREATE TABLE service_state (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    term INTEGER NOT NULL,
+    next_position INTEGER NOT NULL
+);
+
+CREATE INDEX mailbox_entry_mailbox ON mailbox_entry(mailbox_id);
+CREATE INDEX mailbox_entry_expiry ON mailbox_entry(expires_at);
+
+insertEntry:
+INSERT INTO mailbox_entry(mailbox_id, operation_id, bytes, ciphertext_digest, term, log_position, received_at, expires_at)
+VALUES (:mailboxId, :operationId, :bytes, :ciphertextDigest, :term, :logPosition, :receivedAt, :expiresAt);
+
+insertDeviceEntry:
+INSERT INTO mailbox_entry(mailbox_id, operation_id, bytes, ciphertext_digest, term, log_position, received_at, expires_at, feed_position)
+VALUES (:mailboxId, :operationId, :bytes, :ciphertextDigest, :term, :logPosition, :receivedAt, :expiresAt, :feedPosition);
+
+selectByOperation:
+SELECT * FROM mailbox_entry WHERE mailbox_id = :mailboxId AND operation_id = :operationId;
+
+initServiceState:
+INSERT OR IGNORE INTO service_state(id, term, next_position) VALUES (1, 0, 1);
+
+bumpTerm:
+UPDATE service_state SET term = term + 1 WHERE id = 1;
+
+selectServiceState:
+SELECT term, next_position FROM service_state WHERE id = 1;
+
+takePosition:
+UPDATE service_state SET next_position = next_position + 1 WHERE id = 1;
+
+selectMailbox:
+SELECT bytes, received_at, expires_at FROM mailbox_entry
+WHERE mailbox_id = :mailboxId ORDER BY id;
+
+-- Strictly read-only live reads for GET /m/{mailboxId} (card 0205).
+selectLiveMailbox:
+SELECT bytes, term, log_position, received_at, expires_at FROM mailbox_entry
+WHERE mailbox_id = :mailboxId AND expires_at > :instant
+ORDER BY log_position ASC;
+
+selectLiveMailboxSince:
+SELECT bytes, term, log_position, received_at, expires_at FROM mailbox_entry
+WHERE mailbox_id = :mailboxId AND expires_at > :instant AND log_position > :since
+ORDER BY log_position ASC;
+
+selectLiveMailboxHead:
+SELECT
+    COUNT(*) AS entry_count,
+    COALESCE(MAX(term), 0) AS max_term,
+    COALESCE(MAX(log_position), 0) AS max_log_position
+FROM mailbox_entry
+WHERE mailbox_id = :mailboxId AND expires_at > :instant;
+
+countMailbox:
+SELECT COUNT(*) FROM mailbox_entry WHERE mailbox_id = :mailboxId;
+
+countAll:
+SELECT COUNT(*) FROM mailbox_entry;
+
+countLiveAll:
+SELECT COUNT(*) FROM mailbox_entry WHERE expires_at > :instant;
+
+-- Byte budgets, not just entry counts: sixty-four maximum-size entries is four
+-- megabytes, and a count-only quota says nothing about disk.
+bytesInMailbox:
+SELECT COALESCE(SUM(LENGTH(bytes)), 0) FROM mailbox_entry WHERE mailbox_id = :mailboxId;
+
+bytesTotal:
+SELECT COALESCE(SUM(LENGTH(bytes)), 0) FROM mailbox_entry;
+
+-- Everything that is not a route entry: legacy and pending mailboxes together
+-- (relay-hardening-contract, trial step for 0.13). Only a route entry has a feed
+-- position: a legacy write never sets one, a route is seeded only on an address
+-- that holds nothing, and migration 5 gave one to every entry already under a route.
+-- The route entries are what is counted: the partial feed indexes answer that
+-- without reading a row, and the store takes them from its own count.
+countRouteEntries:
+SELECT COUNT(*) FROM mailbox_entry WHERE feed_position IS NOT NULL;
+
+bytesOutsideRoutes:
+SELECT COALESCE(SUM(LENGTH(bytes)), 0) FROM mailbox_entry WHERE feed_position IS NULL;
+
+countRegisteredModuleMailboxes:
+SELECT COUNT(*) FROM community_module_mailbox;
+
+countAllModuleMailboxEntries:
+SELECT COUNT(*) FROM mailbox_entry e
+JOIN community_module_mailbox m ON m.mailbox_id = e.mailbox_id;
+
+bytesAllModuleMailboxes:
+SELECT COALESCE(SUM(LENGTH(e.bytes)), 0) FROM mailbox_entry e
+JOIN community_module_mailbox m ON m.mailbox_id = e.mailbox_id;
+
+countDeviceModuleRouteEntries:
+SELECT COUNT(*) FROM mailbox_entry e
+JOIN device_module_route r ON r.route = e.mailbox_id;
+
+bytesInDeviceModuleRoutes:
+SELECT COALESCE(SUM(LENGTH(e.bytes)), 0) FROM mailbox_entry e
+JOIN device_module_route r ON r.route = e.mailbox_id;
+
+-- Read once when the store opens: an entry written under a larger maximum still
+-- bounds what the count alone may prove.
+largestEntry:
+SELECT COALESCE(MAX(LENGTH(bytes)), 0) FROM mailbox_entry;
+
+-- Store-enforced, applied on writes and periodic background sweeps.
+deleteExpired:
+DELETE FROM mailbox_entry WHERE expires_at <= :instant;
+
+healthProbe:
+SELECT 1;
+
+-- The communities this relay carries, and nothing about who is in them.
+--
+-- Admission tokens name the community that issued them, so verifying one needs
+-- the issuer's public key. That is the whole reason this table exists, and it
+-- bounds what it may hold: an id, a key that verifies signatures, the mailbox
+-- (and optional pending mailbox) the community owns, and when it was registered.
+--
+-- **This is a roster of buildings, not of residents**, and the distinction is
+-- what blind signatures buy. The relay can say "some member of this community
+-- published" and can never say which one, because the token it verifies was
+-- signed before it was unblinded.
+CREATE TABLE community (
+    community_id TEXT NOT NULL PRIMARY KEY,
+    issuer_did TEXT NOT NULL,
+    mailbox_id TEXT NOT NULL,
+    registered_at INTEGER NOT NULL,
+    -- RSA admission key, absent until the administrator has one. A community
+    -- without it still publishes: requiring a token of a mailbox that predates
+    -- admission would refuse every message already in use.
+    admission_modulus TEXT,
+    admission_exponent TEXT,
+    -- Optional join/pending mailbox owned by the same community, bounded by a
+    -- tight pending sub-quota and sharing the community's byte cap.
+    pending_mailbox_id TEXT
+);
+
+-- Tokens already accepted, one digest each. Epochs older than the window are
+-- deleted on the next check and periodic sweep, so the table stays bounded.
+CREATE TABLE admission_spent (
+    community_id TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    message_digest TEXT NOT NULL,
+    PRIMARY KEY (community_id, message_digest)
+);
+
+-- A mailbox belongs to at most one community. Two communities admitting to the
+-- same mailbox would make "which community's quota is this" unanswerable.
+CREATE UNIQUE INDEX community_mailbox ON community(mailbox_id);
+CREATE UNIQUE INDEX community_pending_mailbox
+    ON community(pending_mailbox_id)
+    WHERE pending_mailbox_id IS NOT NULL;
+
+insertCommunity:
+INSERT INTO community(
+    community_id, issuer_did, mailbox_id, registered_at,
+    admission_modulus, admission_exponent, pending_mailbox_id
+)
+VALUES (
+    :communityId, :issuerDid, :mailboxId, :registeredAt,
+    :admissionModulus, :admissionExponent, :pendingMailboxId
+);
+
+updateCommunity:
+UPDATE community
+SET issuer_did = :issuerDid,
+    mailbox_id = :mailboxId,
+    registered_at = :registeredAt,
+    admission_modulus = :admissionModulus,
+    admission_exponent = :admissionExponent,
+    pending_mailbox_id = :pendingMailboxId
+WHERE community_id = :communityId;
+
+rememberAdmission:
+INSERT INTO admission_spent(community_id, epoch, message_digest)
+VALUES (:communityId, :epoch, :messageDigest);
+
+selectAdmission:
+SELECT message_digest FROM admission_spent
+WHERE community_id = :communityId AND message_digest = :messageDigest;
+
+forgetOldAdmissions:
+DELETE FROM admission_spent WHERE epoch < :oldest;
+
+selectCommunity:
+SELECT * FROM community WHERE community_id = :communityId;
+
+selectCommunityForMailbox:
+SELECT c.* FROM community c
+WHERE c.mailbox_id = :mailboxId
+   OR c.pending_mailbox_id = :mailboxId
+   OR EXISTS (
+       SELECT 1 FROM community_module_mailbox m
+       WHERE m.community_id = c.community_id AND m.mailbox_id = :mailboxId
+   );
+
+CREATE TABLE community_module_mailbox (
+    mailbox_id TEXT NOT NULL PRIMARY KEY,
+    community_id TEXT NOT NULL REFERENCES community(community_id) ON DELETE CASCADE
+);
+
+CREATE INDEX community_module_mailbox_community
+    ON community_module_mailbox(community_id);
+
+insertModuleMailbox:
+INSERT INTO community_module_mailbox(mailbox_id, community_id)
+VALUES (:mailboxId, :communityId);
+
+deleteModuleMailboxesForCommunity:
+DELETE FROM community_module_mailbox WHERE community_id = :communityId;
+
+selectModuleMailboxesForCommunity:
+SELECT mailbox_id FROM community_module_mailbox WHERE community_id = :communityId ORDER BY rowid;
+
+selectModuleMailboxOwner:
+SELECT community_id FROM community_module_mailbox WHERE mailbox_id = :mailboxId;
+
+selectAllCommunities:
+SELECT * FROM community ORDER BY registered_at;
+
+-- Every live byte held across every mailbox this community owns (main + pending).
+bytesInCommunity:
+SELECT COALESCE(SUM(LENGTH(e.bytes)), 0)
+FROM mailbox_entry e
+JOIN community c ON (c.mailbox_id = e.mailbox_id OR c.pending_mailbox_id = e.mailbox_id)
+WHERE c.community_id = :communityId AND e.expires_at > :instant;
+
+deleteCommunity:
+DELETE FROM community WHERE community_id = :communityId;
+CREATE TABLE device_route (
+    route TEXT NOT NULL PRIMARY KEY,
+    building TEXT NOT NULL UNIQUE,
+    issuer_did TEXT NOT NULL,
+    origin TEXT NOT NULL,
+    service_did TEXT NOT NULL,
+    feed_generation TEXT NOT NULL DEFAULT '',
+    read_verifier TEXT,
+    feed_head INTEGER NOT NULL DEFAULT 0,
+    prior_coverage_unknown INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE UNIQUE INDEX mailbox_entry_feed_position
+    ON mailbox_entry(mailbox_id, feed_position) WHERE feed_position IS NOT NULL;
+CREATE INDEX mailbox_entry_feed_expiry
+    ON mailbox_entry(mailbox_id, expires_at) WHERE feed_position IS NOT NULL;
+CREATE UNIQUE INDEX device_route_read_verifier
+    ON device_route(read_verifier) WHERE read_verifier IS NOT NULL;
+
+CREATE TABLE device_writer (
+    key_id TEXT NOT NULL PRIMARY KEY,
+    route TEXT NOT NULL REFERENCES device_route(route),
+    writer_did TEXT NOT NULL UNIQUE
+);
+
+CREATE INDEX device_writer_route ON device_writer(route);
+
+CREATE TABLE device_clock (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    observed_seconds INTEGER NOT NULL
+);
+
+insertDeviceRoute:
+INSERT INTO device_route(route, building, issuer_did, origin, service_did, feed_generation, read_verifier)
+VALUES (?, ?, ?, ?, ?, lower(hex(randomblob(16))), ?);
+
+selectDeviceRouteByVerifier:
+SELECT route FROM device_route WHERE read_verifier = ?;
+
+setDeviceReadVerifier:
+UPDATE device_route SET read_verifier = :verifier WHERE route = :route AND read_verifier IS NULL;
+
+advanceDeviceFeedHead:
+UPDATE device_route SET feed_head = :position WHERE route = :route;
+
+deviceNextExpiry:
+SELECT MIN(expires_at) AS next_expiry FROM mailbox_entry
+WHERE mailbox_id = :route AND feed_position IS NOT NULL AND expires_at > :instant;
+
+deviceLatestExpiry:
+SELECT MAX(expires_at) AS latest_expiry FROM mailbox_entry
+WHERE mailbox_id = :route AND feed_position IS NOT NULL AND expires_at <= :instant;
+
+firstDevicePosition:
+SELECT feed_position FROM mailbox_entry
+WHERE mailbox_id = :route AND feed_position IS NOT NULL AND feed_position > :afterPosition AND expires_at > :instant
+ORDER BY feed_position LIMIT 1;
+
+devicePageLengths:
+SELECT feed_position, LENGTH(bytes) AS frame_bytes FROM mailbox_entry
+WHERE mailbox_id = :route AND feed_position IS NOT NULL AND feed_position > :afterPosition AND expires_at > :instant
+ORDER BY feed_position LIMIT :pageLimit;
+
+devicePageBytes:
+SELECT bytes FROM mailbox_entry
+WHERE mailbox_id = :route AND feed_position IS NOT NULL AND feed_position > :afterPosition AND feed_position <= :throughPosition
+ORDER BY feed_position;
+
+selectDeviceRoute:
+SELECT * FROM device_route WHERE route = ?;
+
+selectDeviceBuilding:
+SELECT route FROM device_route WHERE building = ?;
+
+insertDeviceWriter:
+INSERT INTO device_writer(key_id, route, writer_did) VALUES (?, ?, ?);
+
+selectDeviceWriter:
+SELECT * FROM device_writer WHERE key_id = ?;
+
+selectDeviceWriterKey:
+SELECT key_id FROM device_writer WHERE writer_did = ?;
+
+countDeviceWriters:
+SELECT COUNT(*) FROM device_writer WHERE route = ?;
+
+selectDeviceClock:
+SELECT observed_seconds FROM device_clock WHERE id = 1;
+
+CREATE TABLE device_module_route (
+    route TEXT NOT NULL PRIMARY KEY,
+    parent_route TEXT NOT NULL REFERENCES device_route(route) ON DELETE CASCADE,
+    feed_generation TEXT NOT NULL DEFAULT '',
+    feed_head INTEGER NOT NULL DEFAULT 0,
+    prior_coverage_unknown INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX device_module_route_parent
+    ON device_module_route(parent_route);
+
+insertDeviceModuleRoute:
+INSERT INTO device_module_route(route, parent_route, feed_generation)
+VALUES (?, ?, lower(hex(randomblob(16))));
+
+selectDeviceModuleRoute:
+SELECT * FROM device_module_route WHERE route = ?;
+
+selectDeviceModuleRoutesForParent:
+SELECT route FROM device_module_route WHERE parent_route = ? ORDER BY rowid;
+
+advanceDeviceModuleFeedHead:
+UPDATE device_module_route SET feed_head = :position WHERE route = :route;
+
+advanceDeviceClock:
+INSERT OR REPLACE INTO device_clock(id, observed_seconds) VALUES (1, ?);

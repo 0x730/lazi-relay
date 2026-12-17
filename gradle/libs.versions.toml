@@ -1,0 +1,20 @@
+# Trimmed by the exporter from the Lazi repository's catalog to what this tree builds.
+[versions]
+kotlin = "2.1.0"
+kotlinx-datetime = "0.6.1"
+kotlinx-serialization = "1.7.3"
+sqldelight = "2.0.2"
+bouncycastle-bom = "1.85.2"
+
+[libraries]
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+bouncycastle-bom = { module = "org.bouncycastle:bc-jdk15to18-bom", version.ref = "bouncycastle-bom" }
+bouncycastle-prov = { module = "org.bouncycastle:bcprov-jdk15to18" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }

@@ -1,0 +1,51 @@
+# Lazi Blind Relay — Self-Hostable Appliance Containerfile (card 0205)
+#
+# Uses glibc-based Jammy JRE (ensuring sqlite-jdbc native binary compatibility
+# on both amd64 and arm64) with fixed UID/GID 10730 so host bind mounts can be
+# `chown -R 10730:10730 /var/lib/lazi-relay && chmod -R 0700 /var/lib/lazi-relay`.
+#
+# Build the relay distribution first:
+#   ./gradlew :node:installDist
+#   podman build -f node/deploy/Containerfile -t lazi-relay:local .
+#
+# First boot (generate service Ed25519 identity inside 0700 mount):
+#   podman run --rm -v /var/lib/lazi-relay:/var/lib/lazi-relay \
+#     -e LAZI_RELAY_KEY=/var/lib/lazi-relay/keys/service.seed \
+#     lazi-relay:local init-key
+#
+# Run (publish ONLY on host 127.0.0.1:8730 so Caddy terminates TLS;
+# inside the container LAZI_RELAY_BIND=0.0.0.0 accepts bridged host traffic):
+#   podman run -d --name lazi-relay -p 127.0.0.1:8730:8730 \
+#     -v /var/lib/lazi-relay:/var/lib/lazi-relay \
+#     -e LAZI_RELAY_STORE=/var/lib/lazi-relay/data/mailbox.db \
+#     -e LAZI_RELAY_KEY=/var/lib/lazi-relay/keys/service.seed \
+#     -e LAZI_RELAY_REQUIRE_REGISTRATION=false \
+#     -e LAZI_RELAY_SWEEP_SECONDS=900 \
+#     lazi-relay:local
+
+FROM eclipse-temurin:21-jre-jammy
+
+RUN groupadd --gid 10730 --system lazirelay \
+    && useradd --uid 10730 --gid 10730 --system --no-create-home --shell /usr/sbin/nologin lazirelay \
+    && mkdir -p /opt/lazi-relay /var/lib/lazi-relay/data /var/lib/lazi-relay/keys \
+    && chown -R 10730:10730 /var/lib/lazi-relay \
+    && chmod 0700 /var/lib/lazi-relay /var/lib/lazi-relay/data /var/lib/lazi-relay/keys
+
+COPY --chown=root:root node/build/install/node /opt/lazi-relay
+
+USER 10730:10730
+WORKDIR /opt/lazi-relay
+
+ENV LAZI_RELAY_BIND=0.0.0.0 \
+    LAZI_RELAY_PORT=8730 \
+    LAZI_RELAY_STORE=/var/lib/lazi-relay/data/mailbox.db \
+    LAZI_RELAY_KEY=/var/lib/lazi-relay/keys/service.seed \
+    LAZI_RELAY_REQUIRE_REGISTRATION=false \
+    LAZI_RELAY_SWEEP_SECONDS=900
+
+EXPOSE 8730
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:${LAZI_RELAY_PORT}/healthz | grep -qx ok || exit 1
+
+ENTRYPOINT ["/opt/lazi-relay/bin/node"]

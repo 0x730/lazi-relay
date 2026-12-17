@@ -1,0 +1,6 @@
+-- v4: optional pending_mailbox_id per community, with unique ownership across communities.
+ALTER TABLE community ADD COLUMN pending_mailbox_id TEXT;
+
+CREATE UNIQUE INDEX community_pending_mailbox
+    ON community(pending_mailbox_id)
+    WHERE pending_mailbox_id IS NOT NULL;

@@ -1,0 +1,24 @@
+ALTER TABLE mailbox_entry ADD COLUMN feed_position INTEGER;
+
+ALTER TABLE device_route ADD COLUMN feed_generation TEXT NOT NULL DEFAULT '';
+ALTER TABLE device_route ADD COLUMN read_verifier TEXT;
+ALTER TABLE device_route ADD COLUMN feed_head INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE device_route ADD COLUMN prior_coverage_unknown INTEGER NOT NULL DEFAULT 0;
+
+UPDATE mailbox_entry SET feed_position = (
+    SELECT COUNT(*) FROM mailbox_entry AS earlier
+    WHERE earlier.mailbox_id = mailbox_entry.mailbox_id
+        AND earlier.log_position <= mailbox_entry.log_position
+) WHERE mailbox_id IN (SELECT route FROM device_route);
+
+UPDATE device_route SET
+    feed_generation = lower(hex(randomblob(16))),
+    feed_head = (SELECT COUNT(*) FROM mailbox_entry WHERE mailbox_id = device_route.route),
+    prior_coverage_unknown = 1;
+
+CREATE UNIQUE INDEX mailbox_entry_feed_position
+    ON mailbox_entry(mailbox_id, feed_position) WHERE feed_position IS NOT NULL;
+CREATE INDEX mailbox_entry_feed_expiry
+    ON mailbox_entry(mailbox_id, expires_at) WHERE feed_position IS NOT NULL;
+CREATE UNIQUE INDEX device_route_read_verifier
+    ON device_route(read_verifier) WHERE read_verifier IS NOT NULL;

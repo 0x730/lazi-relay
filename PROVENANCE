@@ -1,0 +1,9 @@
+lazi-relay 0.1.0
+source: lazi@ddc7fae8980e0a66f62ad8d3e644b4415488a311
+exported: 2026-12-17T10:48:04Z
+exporter: scripts/open-relay/export.py (a24b72458476fc121890d4b730f5431469411676)
+digest: sha256:963c82452d7f0f279d9b63871f752bd70ab9b1ae8f940ea8a06ba4247d41e7f0 over 116 files (sorted 'path NUL sha256' lines; PROVENANCE excluded)
+manifest: every file equal to scripts/open-relay/manifest.txt at the source commit
+dependencies: 81 components, 151 artifacts, each hash equal to the source repository's verification metadata
+verified: ./gradlew build --offline passed with 169 tests
+audited: the scan misses no form of the operator's data found in the source repository

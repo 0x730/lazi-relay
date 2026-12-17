@@ -1,0 +1,38 @@
+lazi-relay
+Copyright (c) 2026 0x730 — Dacrise Informatics SRL
+Licensed under the MIT License (see LICENSE).
+
+This tree and the relay built from it include third-party material, under the
+licences below.
+
+In this tree
+------------
+
+contracts/signing-envelope-v1/jcs/
+  The published RFC 8785 test data from https://github.com/cyberphone/json-canonicalization
+  Copyright 2018 Anders Rundgren. Apache License 2.0: the upstream notice is that directory's
+  LICENSE, and the full licence text is licenses/Apache-2.0.txt.
+
+contracts/signing-envelope-v1/generate-vectors.py, vectors.json
+  Part of lazi-relay (MIT). The key pair is RFC 8032 section 7.1 TEST 1, a published test key.
+
+contracts/release-assurance-v1/ed25519-malformed-corpus.json
+  Its base case is public test data from Bouncy Castle's Ed25519Test.java
+  (https://github.com/bcgit/bc-java), under the MIT licence:
+  Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)
+
+gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar
+  The Gradle wrapper. Copyright the original authors. Apache License 2.0 (licenses/Apache-2.0.txt).
+
+In the built relay (resolved by Gradle, not stored in this tree)
+-----------------------------------------------------------------
+
+  org.jetbrains.kotlin:kotlin-stdlib            Apache License 2.0
+  org.jetbrains:annotations                     Apache License 2.0
+  org.bouncycastle:bcprov-jdk15to18             Bouncy Castle Licence (MIT)
+  app.cash.sqldelight:runtime, jdbc-driver,
+    sqlite-driver                               Apache License 2.0
+  org.xerial:sqlite-jdbc                        Apache License 2.0; bundles SQLite (public domain)
+  org.slf4j:slf4j-api                           MIT
+
+The exact versions and their SHA-256 are in gradle/verification-metadata.xml.

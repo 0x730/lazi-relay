@@ -1,0 +1,38 @@
+# Lazi Blind Relay — Sample Caddyfile (card 0205)
+#
+# - Automatic Let's Encrypt TLS
+# - Access logs explicitly disabled (zero IP / timing logs)
+# - Only /m/*, /r/* (the protected device profile, LAZI_RELAY_DEVICE_ORIGIN) and /healthz are publicly proxied
+# - /admin/* is NEVER exposed publicly (operator calls 127.0.0.1:8730 over SSH loopback)
+
+relay.example.com {
+    log {
+        output discard
+    }
+
+    @mailbox path /m/*
+    handle @mailbox {
+        reverse_proxy 127.0.0.1:8730 {
+            header_up -X-Forwarded-For
+            header_up -X-Real-IP
+            header_up -Forwarded
+        }
+    }
+
+    @device path /r/*
+    handle @device {
+        reverse_proxy 127.0.0.1:8730 {
+            header_up -X-Forwarded-For
+            header_up -X-Real-IP
+            header_up -Forwarded
+        }
+    }
+
+    handle /healthz {
+        reverse_proxy 127.0.0.1:8730
+    }
+
+    handle {
+        respond 404
+    }
+}

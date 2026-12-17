@@ -1,0 +1,240 @@
+{
+  "did": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+  "publicKeyHex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+  "privateKeySeedHex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+  "privateKeySource": "RFC 8032 section 7.1, TEST 1 -- published, never use for a real household",
+  "fingerprint": "0949 3420 2114 0763",
+  "householdId": "9BYzAer6QtbStWaJLKusZT",
+  "derivedIdentities": {
+    "note": "One seed, two complexes. hid and signing key are HKDF-SHA256 over the complex id as salt; nothing links the two, and neither yields the other. See card 0062.",
+    "seedHex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+    "identities": [
+      {
+        "complexId": "9BYzAer6QtbStWaJLKusZT",
+        "householdId": "E5aNKZ51GDpHUq9QhCnCvF",
+        "householdIdHex": "69ea57568968724b069144d6ba51f014",
+        "signingSeedHex": "4eeb891016a37b84556210c9947cba05b9aa5d1601856cfda61d772811506ac4",
+        "did": "did:key:z6MkvRBKnimGihJVQjbtJpBhgRFmTqpw6UrYEydYgPZv1ibb",
+        "fingerprint": "4231 1235 5541 9929"
+      },
+      {
+        "complexId": "7Ld3Hqm2XvNcRbTgYuPkWs",
+        "householdId": "MypAxMdqmEJUag6hMRGFmZ",
+        "householdIdHex": "a9e57eafaff487c05d133926a5bca7e8",
+        "signingSeedHex": "a3fc3dd706847d4672bdcb908f3a1df3137dbc40c81afde2565db4949f5c8c4b",
+        "did": "did:key:z6Mkf78WVRiwTsJwdisNRaHM1RbfJF5HXCToRghXuLDPoS1P",
+        "fingerprint": "2192 5113 4579 9480"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "reading-ascii",
+      "note": "The base reading: a month and an index from the whatsapp-index-message-v2 fixture, a neutral label, and hid.",
+      "payload": {
+        "typ": "ro.asistentlocatar.reading.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "Casa 7 ap 3",
+        "luna": "2026-05",
+        "index": "776"
+      },
+      "canonicalBytes": "{\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"Casa 7 ap 3\",\"index\":\"776\",\"luna\":\"2026-05\",\"typ\":\"ro.asistentlocatar.reading.v1\"}",
+      "canonicalBytesHex": "7b22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a224361736120372061702033222c22696e646578223a22373736222c226c756e61223a22323032362d3035222c22747970223a22726f2e6173697374656e746c6f63617461722e72656164696e672e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaWQiOiJDYXNhIDcgYXAgMyIsImluZGV4IjoiNzc2IiwibHVuYSI6IjIwMjYtMDUiLCJ0eXAiOiJyby5hc2lzdGVudGxvY2F0YXIucmVhZGluZy52MSJ9",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..UUAfXRvnjd2Q9s894LIuhDO3uGBT7MsQUf-QS1H4thD6AoxepVv_SyMjeDJjtfFVcNZcMGI3vMNhxR-5mhtnBw",
+      "signatureHex": "51401f5d1be78ddd90f6cf3de0b22e8433b7b86053eccb1051ff904b51f8b610fa028c5ea55bff4b2323783263b5f15570d65c306237bcc361c51fb99a1b6707"
+    },
+    {
+      "name": "reading-diacritics",
+      "note": "Romanian diacritics in the identifier: pins UTF-8 handling in canonicalisation.",
+      "payload": {
+        "typ": "ro.asistentlocatar.reading.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "Casă 7 ap 3 — scara C",
+        "luna": "2026-05",
+        "index": "776"
+      },
+      "canonicalBytes": "{\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"Casă 7 ap 3 — scara C\",\"index\":\"776\",\"luna\":\"2026-05\",\"typ\":\"ro.asistentlocatar.reading.v1\"}",
+      "canonicalBytesHex": "7b22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a22436173c4832037206170203320e280942073636172612043222c22696e646578223a22373736222c226c756e61223a22323032362d3035222c22747970223a22726f2e6173697374656e746c6f63617461722e72656164696e672e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaWQiOiJDYXPEgyA3IGFwIDMg4oCUIHNjYXJhIEMiLCJpbmRleCI6Ijc3NiIsImx1bmEiOiIyMDI2LTA1IiwidHlwIjoicm8uYXNpc3RlbnRsb2NhdGFyLnJlYWRpbmcudjEifQ",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..ek3Rhoiy_ho9hkfLg8kFjW5SiLs4-OrbOjXMyqpURrHplkhWavsmw6CdBFtjDcO1KYdMtBN8jCUYlTBOqZk7Bg",
+      "signatureHex": "7a4dd18688b2fe1a3d8647cb83c9058d6e5288bb38f8eadb3a35cccaaa5446b1e99648566afb26c3a09d045b630dc3b529874cb4137c8c251895304ea9993b06"
+    },
+    {
+      "name": "reading-decimal-index",
+      "note": "A decimal index travels as a string; no JSON number is ever signed.",
+      "payload": {
+        "typ": "ro.asistentlocatar.reading.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "Casa 7 ap 3",
+        "luna": "2026-06",
+        "index": "776.5"
+      },
+      "canonicalBytes": "{\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"Casa 7 ap 3\",\"index\":\"776.5\",\"luna\":\"2026-06\",\"typ\":\"ro.asistentlocatar.reading.v1\"}",
+      "canonicalBytesHex": "7b22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a224361736120372061702033222c22696e646578223a223737362e35222c226c756e61223a22323032362d3036222c22747970223a22726f2e6173697374656e746c6f63617461722e72656164696e672e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaWQiOiJDYXNhIDcgYXAgMyIsImluZGV4IjoiNzc2LjUiLCJsdW5hIjoiMjAyNi0wNiIsInR5cCI6InJvLmFzaXN0ZW50bG9jYXRhci5yZWFkaW5nLnYxIn0",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..vL-OqltJabpCCRZhjtwDxHPqPnFw91xLvlfezQc4NXilkEk2f8TViRzCBBzP000yhsBs1n7puH2XRAXJtwLdCw",
+      "signatureHex": "bcbf8eaa5b4969ba420916618edc03c473ea3e7170f75c4bbe57decd07383578a59049367fc4d5891cc2041ccfd34d3286c06cd67ee9b87d974405c9b702dd0b"
+    },
+    {
+      "name": "reading-decomposed-nfc",
+      "note": "Same identifier typed decomposed (a + U+0306). NFC makes the canonical bytes -- and therefore the signature -- identical to reading-diacritics.",
+      "payload": {
+        "typ": "ro.asistentlocatar.reading.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "Casă 7 ap 3 — scara C",
+        "luna": "2026-05",
+        "index": "776"
+      },
+      "canonicalBytes": "{\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"Casă 7 ap 3 — scara C\",\"index\":\"776\",\"luna\":\"2026-05\",\"typ\":\"ro.asistentlocatar.reading.v1\"}",
+      "canonicalBytesHex": "7b22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a22436173c4832037206170203320e280942073636172612043222c22696e646578223a22373736222c226c756e61223a22323032362d3035222c22747970223a22726f2e6173697374656e746c6f63617461722e72656164696e672e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaWQiOiJDYXPEgyA3IGFwIDMg4oCUIHNjYXJhIEMiLCJpbmRleCI6Ijc3NiIsImx1bmEiOiIyMDI2LTA1IiwidHlwIjoicm8uYXNpc3RlbnRsb2NhdGFyLnJlYWRpbmcudjEifQ",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..ek3Rhoiy_ho9hkfLg8kFjW5SiLs4-OrbOjXMyqpURrHplkhWavsmw6CdBFtjDcO1KYdMtBN8jCUYlTBOqZk7Bg",
+      "signatureHex": "7a4dd18688b2fe1a3d8647cb83c9058d6e5288bb38f8eadb3a35cccaaa5446b1e99648566afb26c3a09d045b630dc3b529874cb4137c8c251895304ea9993b06"
+    },
+    {
+      "name": "ballot",
+      "note": "A #VOT for the poll of communication-artifacts-v1 section 4. `optiune` is a decimal string: no JSON number is ever signed. `la` is already canonical here -- UTC, whole seconds -- so a message rendering the same instant as 2026-09-18T22:04:00+03:00 signs to these same bytes. That conversion is the implementation's, not this file's.",
+      "payload": {
+        "typ": "ro.asistentlocatar.ballot.v1",
+        "sondaj": "sondaj-2026-09-parcare",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "Casa 7 ap 3",
+        "optiune": "2",
+        "la": "2026-09-18T19:04:00Z"
+      },
+      "canonicalBytes": "{\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"Casa 7 ap 3\",\"la\":\"2026-09-18T19:04:00Z\",\"optiune\":\"2\",\"sondaj\":\"sondaj-2026-09-parcare\",\"typ\":\"ro.asistentlocatar.ballot.v1\"}",
+      "canonicalBytesHex": "7b22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a224361736120372061702033222c226c61223a22323032362d30392d31385431393a30343a30305a222c226f707469756e65223a2232222c22736f6e64616a223a22736f6e64616a2d323032362d30392d70617263617265222c22747970223a22726f2e6173697374656e746c6f63617461722e62616c6c6f742e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaWQiOiJDYXNhIDcgYXAgMyIsImxhIjoiMjAyNi0wOS0xOFQxOTowNDowMFoiLCJvcHRpdW5lIjoiMiIsInNvbmRhaiI6InNvbmRhai0yMDI2LTA5LXBhcmNhcmUiLCJ0eXAiOiJyby5hc2lzdGVudGxvY2F0YXIuYmFsbG90LnYxIn0",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..4NvC6bXIMHJ0SghKZJ7a-DC-sxZSySAR8_nvRf2se1qkBD4Gqepxb8ygD-uuxFxN_f0tF4TFk4BFfMRzKXOTCg",
+      "signatureHex": "e0dbc2e9b5c83072744a084a649edaf830beb31652c92011f3f9ef45fdac7b5aa4043e06a9ea716fcca00febaec45c4dfdfd2d1784c59380457cc4732973930a"
+    },
+    {
+      "name": "poll",
+      "note": "A #SONDAJ. `optiuni` is an array in option order, because the option's meaning is its position.",
+      "payload": {
+        "typ": "ro.asistentlocatar.poll.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "sondaj-2026-09-parcare",
+        "de-la": "Casa 7 ap 3",
+        "intrebare": "Montăm bariera la intrare?",
+        "optiuni": [
+          "Da",
+          "Nu",
+          "Mă abțin"
+        ],
+        "termen": "2026-09-20T20:00:00Z",
+        "eligibilitate": "oricine-din-grup"
+      },
+      "canonicalBytes": "{\"de-la\":\"Casa 7 ap 3\",\"eligibilitate\":\"oricine-din-grup\",\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"sondaj-2026-09-parcare\",\"intrebare\":\"Montăm bariera la intrare?\",\"optiuni\":[\"Da\",\"Nu\",\"Mă abțin\"],\"termen\":\"2026-09-20T20:00:00Z\",\"typ\":\"ro.asistentlocatar.poll.v1\"}",
+      "canonicalBytesHex": "7b2264652d6c61223a224361736120372061702033222c22656c69676962696c6974617465223a226f726963696e652d64696e2d67727570222c22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a22736f6e64616a2d323032362d30392d70617263617265222c22696e74726562617265223a224d6f6e74c4836d2062617269657261206c6120696e74726172653f222c226f707469756e69223a5b224461222c224e75222c224dc483206162c89b696e225d2c227465726d656e223a22323032362d30392d32305432303a30303a30305a222c22747970223a22726f2e6173697374656e746c6f63617461722e706f6c6c2e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJkZS1sYSI6IkNhc2EgNyBhcCAzIiwiZWxpZ2liaWxpdGF0ZSI6Im9yaWNpbmUtZGluLWdydXAiLCJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaWQiOiJzb25kYWotMjAyNi0wOS1wYXJjYXJlIiwiaW50cmViYXJlIjoiTW9udMSDbSBiYXJpZXJhIGxhIGludHJhcmU_Iiwib3B0aXVuaSI6WyJEYSIsIk51IiwiTcSDIGFiyJtpbiJdLCJ0ZXJtZW4iOiIyMDI2LTA5LTIwVDIwOjAwOjAwWiIsInR5cCI6InJvLmFzaXN0ZW50bG9jYXRhci5wb2xsLnYxIn0",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..BqyQg2fLttVMo9MAyBcD3lrRh-3M2fo8VBmUSrl9ckh5PTYdW149--l1zHZspSgiNeSKSAIUaSfaF9Aqf737DQ",
+      "signatureHex": "06ac908367cbb6d54ca3d300c81703de5ad187edccd9fa3c5419944ab97d7248793d361d5b5e3dfbe975cc766ca5282235e48a4802146927da17d02a7fbdfb0d"
+    },
+    {
+      "name": "poll-no-deadline",
+      "note": "The same poll with no `termen` line. The field is OMITTED, never an empty string: the two canonicalise differently and a verifier that guesses wrong sees tampering.",
+      "payload": {
+        "typ": "ro.asistentlocatar.poll.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "sondaj-2026-09-parcare",
+        "de-la": "Casa 7 ap 3",
+        "intrebare": "Montăm bariera la intrare?",
+        "optiuni": [
+          "Da",
+          "Nu",
+          "Mă abțin"
+        ],
+        "eligibilitate": "oricine-din-grup"
+      },
+      "canonicalBytes": "{\"de-la\":\"Casa 7 ap 3\",\"eligibilitate\":\"oricine-din-grup\",\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"sondaj-2026-09-parcare\",\"intrebare\":\"Montăm bariera la intrare?\",\"optiuni\":[\"Da\",\"Nu\",\"Mă abțin\"],\"typ\":\"ro.asistentlocatar.poll.v1\"}",
+      "canonicalBytesHex": "7b2264652d6c61223a224361736120372061702033222c22656c69676962696c6974617465223a226f726963696e652d64696e2d67727570222c22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a22736f6e64616a2d323032362d30392d70617263617265222c22696e74726562617265223a224d6f6e74c4836d2062617269657261206c6120696e74726172653f222c226f707469756e69223a5b224461222c224e75222c224dc483206162c89b696e225d2c22747970223a22726f2e6173697374656e746c6f63617461722e706f6c6c2e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJkZS1sYSI6IkNhc2EgNyBhcCAzIiwiZWxpZ2liaWxpdGF0ZSI6Im9yaWNpbmUtZGluLWdydXAiLCJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaWQiOiJzb25kYWotMjAyNi0wOS1wYXJjYXJlIiwiaW50cmViYXJlIjoiTW9udMSDbSBiYXJpZXJhIGxhIGludHJhcmU_Iiwib3B0aXVuaSI6WyJEYSIsIk51IiwiTcSDIGFiyJtpbiJdLCJ0eXAiOiJyby5hc2lzdGVudGxvY2F0YXIucG9sbC52MSJ9",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..FHe5BeO6anKOKyfwz4BooiZJI6_9bsf6RBxxeOQlSDSq4tHTO3zutN4pIA3Tc_EuX2Tg9jgmL9ontANkMVutBA",
+      "signatureHex": "1477b905e3ba6a728e2b27f0cf8068a2264923affd6ec7fa441c7178e4254834aae2d1d33b7ceeb4de29200dd373f12e5f64e0f638262fda27b40364315bad04"
+    },
+    {
+      "name": "announcement",
+      "note": "An #ANUNT with both optional fields present.",
+      "payload": {
+        "typ": "ro.asistentlocatar.announcement.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "id": "anunt-2026-09-a",
+        "de-la": "Administrație",
+        "titlu": "Oprire apă joi",
+        "text": "Joi 12.09 între 09:00 și 14:00 se oprește apa pe toată strada.",
+        "termen": "2026-09-12",
+        "doc": "factura-2026-08.pdf"
+      },
+      "canonicalBytes": "{\"de-la\":\"Administrație\",\"doc\":\"factura-2026-08.pdf\",\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"id\":\"anunt-2026-09-a\",\"termen\":\"2026-09-12\",\"text\":\"Joi 12.09 între 09:00 și 14:00 se oprește apa pe toată strada.\",\"titlu\":\"Oprire apă joi\",\"typ\":\"ro.asistentlocatar.announcement.v1\"}",
+      "canonicalBytesHex": "7b2264652d6c61223a2241646d696e6973747261c89b6965222c22646f63223a22666163747572612d323032362d30382e706466222c22686964223a223942597a41657236517462537457614a4c4b75735a54222c226964223a22616e756e742d323032362d30392d61222c227465726d656e223a22323032362d30392d3132222c2274657874223a224a6f692031322e303920c3ae6e7472652030393a303020c899692031343a3030207365206f707265c89974652061706120706520746f6174c483207374726164612e222c227469746c75223a224f7072697265206170c483206a6f69222c22747970223a22726f2e6173697374656e746c6f63617461722e616e6e6f756e63656d656e742e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJkZS1sYSI6IkFkbWluaXN0cmHIm2llIiwiZG9jIjoiZmFjdHVyYS0yMDI2LTA4LnBkZiIsImhpZCI6IjlCWXpBZXI2UXRiU3RXYUpMS3VzWlQiLCJpZCI6ImFudW50LTIwMjYtMDktYSIsInRlcm1lbiI6IjIwMjYtMDktMTIiLCJ0ZXh0IjoiSm9pIDEyLjA5IMOubnRyZSAwOTowMCDImWkgMTQ6MDAgc2Ugb3ByZciZdGUgYXBhIHBlIHRvYXTEgyBzdHJhZGEuIiwidGl0bHUiOiJPcHJpcmUgYXDEgyBqb2kiLCJ0eXAiOiJyby5hc2lzdGVudGxvY2F0YXIuYW5ub3VuY2VtZW50LnYxIn0",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..wSKaDx7Cg7EuK_hfsp2OiDp--diF-tD8E5D8PKyu5T2x3QVAIwbuKnP-zy7ChrgPj5BPncJnOqDNs0LNCNNDAw",
+      "signatureHex": "c1229a0f1ec283b12e2bf85fb29d8e883a7ef9d885fad0fc1390fc3cacaee53db1dd05402306ee2a73fecf2ec286b80f8f904f9dc2673aa0cdb342cd08d34303"
+    },
+    {
+      "name": "result",
+      "note": "A #REZULTAT. `optiuni` is an object keyed by the option number as a string, because a tally is sparse and an array would have to invent a zero to hold a place.",
+      "payload": {
+        "typ": "ro.asistentlocatar.result.v1",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "sondaj": "sondaj-2026-09-parcare",
+        "de-la": "Casa 7 ap 3",
+        "regula": "ultimul-vot-per-gospodarie-v1",
+        "optiuni": {
+          "1": "12",
+          "2": "5",
+          "3": "2"
+        },
+        "eligibili": "34",
+        "numarate": "19",
+        "tarzii": "2",
+        "invalide": "1"
+      },
+      "canonicalBytes": "{\"de-la\":\"Casa 7 ap 3\",\"eligibili\":\"34\",\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"invalide\":\"1\",\"numarate\":\"19\",\"optiuni\":{\"1\":\"12\",\"2\":\"5\",\"3\":\"2\"},\"regula\":\"ultimul-vot-per-gospodarie-v1\",\"sondaj\":\"sondaj-2026-09-parcare\",\"tarzii\":\"2\",\"typ\":\"ro.asistentlocatar.result.v1\"}",
+      "canonicalBytesHex": "7b2264652d6c61223a224361736120372061702033222c22656c69676962696c69223a223334222c22686964223a223942597a41657236517462537457614a4c4b75735a54222c22696e76616c696465223a2231222c226e756d6172617465223a223139222c226f707469756e69223a7b2231223a223132222c2232223a2235222c2233223a2232227d2c22726567756c61223a22756c74696d756c2d766f742d7065722d676f73706f64617269652d7631222c22736f6e64616a223a22736f6e64616a2d323032362d30392d70617263617265222c227461727a6969223a2232222c22747970223a22726f2e6173697374656e746c6f63617461722e726573756c742e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJkZS1sYSI6IkNhc2EgNyBhcCAzIiwiZWxpZ2liaWxpIjoiMzQiLCJoaWQiOiI5Qll6QWVyNlF0YlN0V2FKTEt1c1pUIiwiaW52YWxpZGUiOiIxIiwibnVtYXJhdGUiOiIxOSIsIm9wdGl1bmkiOnsiMSI6IjEyIiwiMiI6IjUiLCIzIjoiMiJ9LCJyZWd1bGEiOiJ1bHRpbXVsLXZvdC1wZXItZ29zcG9kYXJpZS12MSIsInNvbmRhaiI6InNvbmRhai0yMDI2LTA5LXBhcmNhcmUiLCJ0YXJ6aWkiOiIyIiwidHlwIjoicm8uYXNpc3RlbnRsb2NhdGFyLnJlc3VsdC52MSJ9",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..pimb4ZtUsK9TIuNnh1ODEj5nWGsWDQvWhzUgkBWSN982zBPF5bxlXrn9KgWTNX2vcsqYeh25HwbyLbz8B2DzBw",
+      "signatureHex": "a6299be19b54b0af5322e367875383123e67586b160d0bd687352090159237df36cc13c5e5bc655eb9fd2a0593357daf72ca987a1db91f06f22dbcfc0760f307"
+    },
+    {
+      "name": "result-ten-options",
+      "note": "A tally with ten options. JCS sorts object keys by UTF-16 code unit, so \"10\" sorts BEFORE \"2\" -- the place two implementations that reached for numeric order would disagree.",
+      "payload": {
+        "typ": "ro.asistentlocatar.result.v1",
+        "sondaj": "sondaj-2026-09-culoare",
+        "hid": "9BYzAer6QtbStWaJLKusZT",
+        "de-la": "Casa 7 ap 3",
+        "regula": "ultimul-vot-per-gospodarie-v1",
+        "optiuni": {
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "8": "8",
+          "9": "9",
+          "10": "10"
+        }
+      },
+      "canonicalBytes": "{\"de-la\":\"Casa 7 ap 3\",\"hid\":\"9BYzAer6QtbStWaJLKusZT\",\"optiuni\":{\"1\":\"1\",\"10\":\"10\",\"2\":\"2\",\"3\":\"3\",\"4\":\"4\",\"5\":\"5\",\"6\":\"6\",\"7\":\"7\",\"8\":\"8\",\"9\":\"9\"},\"regula\":\"ultimul-vot-per-gospodarie-v1\",\"sondaj\":\"sondaj-2026-09-culoare\",\"typ\":\"ro.asistentlocatar.result.v1\"}",
+      "canonicalBytesHex": "7b2264652d6c61223a224361736120372061702033222c22686964223a223942597a41657236517462537457614a4c4b75735a54222c226f707469756e69223a7b2231223a2231222c223130223a223130222c2232223a2232222c2233223a2233222c2234223a2234222c2235223a2235222c2236223a2236222c2237223a2237222c2238223a2238222c2239223a2239227d2c22726567756c61223a22756c74696d756c2d766f742d7065722d676f73706f64617269652d7631222c22736f6e64616a223a22736f6e64616a2d323032362d30392d63756c6f617265222c22747970223a22726f2e6173697374656e746c6f63617461722e726573756c742e7631227d",
+      "protectedHeader": "{\"alg\":\"EdDSA\",\"kid\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0.eyJkZS1sYSI6IkNhc2EgNyBhcCAzIiwiaGlkIjoiOUJZekFlcjZRdGJTdFdhSkxLdXNaVCIsIm9wdGl1bmkiOnsiMSI6IjEiLCIxMCI6IjEwIiwiMiI6IjIiLCIzIjoiMyIsIjQiOiI0IiwiNSI6IjUiLCI2IjoiNiIsIjciOiI3IiwiOCI6IjgiLCI5IjoiOSJ9LCJyZWd1bGEiOiJ1bHRpbXVsLXZvdC1wZXItZ29zcG9kYXJpZS12MSIsInNvbmRhaiI6InNvbmRhai0yMDI2LTA5LWN1bG9hcmUiLCJ0eXAiOiJyby5hc2lzdGVudGxvY2F0YXIucmVzdWx0LnYxIn0",
+      "detachedJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3In0..4xvdmkY_kRjKu-jvQ-US1O3RyBtOIsNDU5heKmskW1Cg35-8TRYy1vv529GYDYHxXd1hs0uTwNY_rUqFdYHrDg",
+      "signatureHex": "e31bdd9a463f9118cabbe8ef43e512d4edd1c81b4e22c34353985e2a6b245b50a0df9fbc4d1632d6fbf9dbd1980d81f15ddd61b34b93c0d63fad4a857581eb0e"
+    }
+  ]
+}

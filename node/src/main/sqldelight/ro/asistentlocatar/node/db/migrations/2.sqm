@@ -1,0 +1,13 @@
+-- v3: an optional admission key, and the spent tokens it checks.
+--
+-- Communities registered before this have no key. Their mailboxes keep
+-- accepting a publish with no token. A key is what turns the check on.
+ALTER TABLE community ADD COLUMN admission_modulus TEXT;
+ALTER TABLE community ADD COLUMN admission_exponent TEXT;
+
+CREATE TABLE admission_spent (
+    community_id TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    message_digest TEXT NOT NULL,
+    PRIMARY KEY (community_id, message_digest)
+);

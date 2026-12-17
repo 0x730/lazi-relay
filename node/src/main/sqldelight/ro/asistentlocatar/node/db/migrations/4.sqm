@@ -1,0 +1,20 @@
+CREATE TABLE device_route (
+    route TEXT NOT NULL PRIMARY KEY,
+    building TEXT NOT NULL UNIQUE,
+    issuer_did TEXT NOT NULL,
+    origin TEXT NOT NULL,
+    service_did TEXT NOT NULL
+);
+
+CREATE TABLE device_writer (
+    key_id TEXT NOT NULL PRIMARY KEY,
+    route TEXT NOT NULL REFERENCES device_route(route),
+    writer_did TEXT NOT NULL UNIQUE
+);
+
+CREATE INDEX device_writer_route ON device_writer(route);
+
+CREATE TABLE device_clock (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    observed_seconds INTEGER NOT NULL
+);

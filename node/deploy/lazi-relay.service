@@ -1,0 +1,51 @@
+# Lazi Blind Relay — hardened systemd unit (card 0205)
+#
+# Install:
+#   sudo useradd --system --home /var/lib/lazi-relay --shell /usr/sbin/nologin lazirelay
+#   sudo install -d -o lazirelay -g lazirelay -m 0700 /var/lib/lazi-relay /var/lib/lazi-relay/data /var/lib/lazi-relay/keys
+#   sudo cp -a node/build/install/node /opt/lazi-relay
+#   sudo cp node/deploy/lazi-relay.service /etc/systemd/system/lazi-relay.service
+#   sudo install -o root -g root -m 0600 /dev/null /etc/lazi-relay.env
+#   # Put LAZI_RELAY_OPERATOR_TOKEN=<32+ random chars> in /etc/lazi-relay.env (systemd reads as root before dropping privileges)
+#   sudo -u lazirelay LAZI_RELAY_KEY=/var/lib/lazi-relay/keys/service.seed /opt/lazi-relay/bin/node init-key
+#   sudo systemctl daemon-reload && sudo systemctl enable --now lazi-relay
+
+[Unit]
+Description=Lazi Blind Mailbox Relay
+Documentation=https://github.com/0x730/lazi-relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lazirelay
+Group=lazirelay
+UMask=0077
+WorkingDirectory=/opt/lazi-relay
+Environment=LAZI_RELAY_PORT=8730
+Environment=LAZI_RELAY_STORE=/var/lib/lazi-relay/data/mailbox.db
+Environment=LAZI_RELAY_KEY=/var/lib/lazi-relay/keys/service.seed
+Environment=LAZI_RELAY_REQUIRE_REGISTRATION=false
+Environment=LAZI_RELAY_SWEEP_SECONDS=900
+EnvironmentFile=-/etc/lazi-relay.env
+ExecStart=/opt/lazi-relay/bin/node
+Restart=on-failure
+RestartSec=5s
+
+# Sandboxing & least privilege
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/lazi-relay/data
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=true
+MemoryDenyWriteExecute=false
+
+[Install]
+WantedBy=multi-user.target
